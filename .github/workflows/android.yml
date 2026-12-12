@@ -22,7 +22,7 @@ jobs:
       contents: read
       actions: write
     env:
-      HXCPP_COMPILE_CACHE: ~/.hxcpp
+      HXCPP_COMPILE_CACHE: ${{ github.workspace }}/.hxcpp-cache
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -37,7 +37,7 @@ jobs:
         with:
           path: |
             .haxelib/
-            ~/.hxcpp/
+            .hxcpp-cache/
             export/release/android/haxe/
             export/release/android/obj/
           key: android-${{ runner.os }}-${{ hashFiles('building/libs.xml', 'project.xml', 'commandline/**') }}
