@@ -57,9 +57,9 @@ public function getMobileIDFromControl(control:Control):MobileInputID {
 	}
 }
 
-public function mobileControlsPressed(id:MobileInputID):Bool return mobileInputStatus(id, "pressed");
+public inline function mobileControlsPressed(id:MobileInputID):Bool return mobileInputStatus(id, "pressed");
 
-public function mobileControlState(control:String, state:String):Bool {
+public inline function mobileControlState(control:String, state:String):Bool {
 	final id:MobileInputID = switch (control) {
 		case "up": MobileInputID.UP;
 		case "down": MobileInputID.DOWN;
@@ -77,22 +77,23 @@ public function mobileControlState(control:String, state:String):Bool {
 	return mobileInputStatus(id, state);
 }
 
-private function mobileInputStatus(id:MobileInputID, state:String):Bool {
+private inline function mobileInputStatus(id:MobileInputID, state:String):Bool {
 	if (id == MobileInputID.NONE) return false;
-	inline function check(manager:MobileInputManager):Bool {
-		if (manager == null) return false;
-		return switch (state) {
-			case "pressed": manager.checkStatus(id, ButtonsStates.PRESSED);
-			case "justPressed": manager.checkStatus(id, ButtonsStates.JUST_PRESSED);
-			case "justReleased": manager.checkStatus(id, ButtonsStates.JUST_RELEASED);
-			case "released": manager.checkStatus(id, ButtonsStates.RELEASED);
-			default: false;
-		}
-	}
 	final current = MusicBeatState.getState();
 	final sub = MusicBeatSubstate.instance;
-	return (current != null && (check(current.touchPad) || check(current.hitbox)))
-		|| (sub != null && (check(sub.touchPad) || check(sub.hitbox)));
+	return (current != null && (checkMobileInput(current.touchPad, id, state) || checkMobileInput(current.hitbox, id, state)))
+		|| (sub != null && (checkMobileInput(sub.touchPad, id, state) || checkMobileInput(sub.hitbox, id, state)));
+}
+
+private inline function checkMobileInput(manager:Null<MobileInputManager>, id:MobileInputID, state:String):Bool {
+	if (manager == null) return false;
+	return switch (state) {
+		case "pressed": manager.checkStatus(id, ButtonsStates.PRESSED);
+		case "justPressed": manager.checkStatus(id, ButtonsStates.JUST_PRESSED);
+		case "justReleased": manager.checkStatus(id, ButtonsStates.JUST_RELEASED);
+		case "released": manager.checkStatus(id, ButtonsStates.RELEASED);
+		default: false;
+	}
 }
 #else
 public function getMobileIDFromControl(control:Control):Dynamic return null;
