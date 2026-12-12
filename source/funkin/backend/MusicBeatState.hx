@@ -178,7 +178,7 @@ public function addTouchPadCamera(?defaultDrawTarget:Bool = false):Void {
 }
 #end
 
-	public static function getState():MusicBeatState return cast FlxG.state;
+	public static function getState():MusicBeatState return Std.isOfType(FlxG.state, MusicBeatState) ? cast FlxG.state : null;
 
 	public function new(scriptsAllowed:Bool = true, ?scriptName:String) {
 		super();
