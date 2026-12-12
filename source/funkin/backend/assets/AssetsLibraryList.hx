@@ -216,8 +216,8 @@ class AssetsLibraryList extends AssetLibrary {
 
 		#if mobile
 		rootDirectory = StorageUtil.getStorageDirectory() + "assets/";
-		ModsFolder.modsPath = StorageUtil.getStorageDirectory() + "mods/";
-		ModsFolder.addonsPath = StorageUtil.getStorageDirectory() + "addons/";
+		ModsFolder.modsPath = #if android StorageUtil.getModsPath() + #elseif mobile StorageUtil.getStorageDirectory() + #end "mods/";
+		ModsFolder.addonsPath = #if android StorageUtil.getModsPath() + #elseif mobile StorageUtil.getStorageDirectory() + #end "addons/";
 		#end
 		__defaultLibraries.push(this.base);
 
