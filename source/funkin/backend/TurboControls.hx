@@ -13,6 +13,7 @@ import funkin.options.PlayerSettings;
 #if TOUCH_CONTROLS
 import mobile.funkin.backend.system.input.MobileInputID;
 import mobile.funkin.backend.system.input.MobileInputManager;
+import mobile.funkin.backend.system.input.MobileInputManager.ButtonsStates;
 #end
 
 class TurboBasic extends FlxBasic {
@@ -81,7 +82,7 @@ class TurboMobileButton extends TurboBasic {
 		if (MobileInputManager.instance == null || MobileInputManager.instance != null && !MobileInputManager.instance.exists) return false;
 
 		if (allPress) {
-			for (button in buttons) if (!MobileInputManager.instance.checkStatus(button, PRESSED)) return false;
+			for (button in buttons) if (!MobileInputManager.instance.checkStatus(button, ButtonsStates.PRESSED)) return false;
 		}
 		else {
 			for (button in buttons) if (MobileInputManager.instance.checkStatus(button, PRESSED)) return true;
