@@ -193,6 +193,8 @@ class AlphabetEditor extends UIState {
 				curLetter = tape.manualLetters.indexOf(lastChar) + charsForDefault.length;
 				changeLetter(0);
 			} else {
+				for (i in 0...tape.loaded.length)
+					tape.loaded[i].remove(lastChar);
 				tape.manualLetters.push(lastChar);
 				tape.text = "";
 				for (def in charsForDefault)
@@ -208,13 +210,16 @@ class AlphabetEditor extends UIState {
 				tape.letterData.set(lastChar, {
 					isDefault: false,
 					advance: Math.NaN,
-					advanceEmpty: true,
+					advanceStyle: AUTO,
 					components: [],
 					startIndex: 0
 				});
 
 				curLetter = tape.manualLetters.length - 1 + charsForDefault.length;
 				changeLetter(0);
+
+				deleteGlyph.selectable = tape.manualLetters.contains(lastChar);
+				confirmGlyph.field.text = translate("glyph.editGlyph");
 			}
 		}, glyphChar.bWidth);
 		confirmGlyph.selectable = false;
@@ -245,7 +250,7 @@ class AlphabetEditor extends UIState {
 		infoWindow = new GlyphInfoWindow();
 		uiGroup.add(infoWindow);
 
-		componentList = new UIButtonList<ComponentButton>(0, 720 - 170 - 30, 230, 170, "Components:", FlxPoint.get(230, 50), FlxPoint.get(0, 0), 0);
+		componentList = new UIButtonList<ComponentButton>(15, 720 - 170 - 15, 230, 170, "Components:", FlxPoint.get(230, 50), FlxPoint.get(0, 0), 0);
 		componentList.dragCallback = (button, oldID, newID) -> {
 			queueReorder = true; // not do it for every button reordered
 		}
@@ -282,15 +287,13 @@ class AlphabetEditor extends UIState {
 
 		add(topMenuSpr);
 		add(uiGroup);
-	    #if TOUCH_CONTROLS
-		addTouchPad("LEFT_RIGHT", "NONE");
-		addTouchPadCamera();
-		#end
 
 		if(Framerate.isLoaded) {
 			Framerate.fpsCounter.alpha = 0.4;
 			Framerate.memoryCounter.alpha = 0.4;
+			#if SHOW_BUILD_ON_FPS
 			Framerate.codenameBuildField.alpha = 0.4;
+			#end
 		}
 
 		DiscordUtil.call("onEditorLoaded", ["Alphabet Editor", __typeface]);
@@ -301,7 +304,9 @@ class AlphabetEditor extends UIState {
 		if(Framerate.isLoaded) {
 			Framerate.fpsCounter.alpha = 1;
 			Framerate.memoryCounter.alpha = 1;
+			#if SHOW_BUILD_ON_FPS
 			Framerate.codenameBuildField.alpha = 1;
+			#end
 		}
 	}
 
@@ -355,12 +360,7 @@ class AlphabetEditor extends UIState {
 		if (currentFocus == null) {
 			if(FlxG.keys.justPressed.ANY)
 				UIUtil.processShortcuts(topMenu);
-			#if TOUCH_CONTROLS
-			if (controls.LEFT_P)
-				_tape_left(null);
-			if (controls.RIGHT_P)
-				_tape_right(null);
-		    #end
+			
 			if(curSelectedComponent != null) {
 				if(FlxG.keys.pressed.K) {
 					curSelectedComponent.y -= 100 * elapsed;
@@ -541,6 +541,7 @@ class ComponentButton extends UIButton {
 		super(0, 0, component.anim, function() {
 			AlphabetEditor.instance.curSelectedComponent = component;
 			AlphabetEditor.instance.findOutline();
+			AlphabetEditor.instance.infoWindow.button = this;
 			AlphabetEditor.instance.infoWindow.updateInfo();
 		}, 230, 50);
 		this.component = component;
@@ -569,6 +570,7 @@ class ComponentButton extends UIButton {
 
 			data.components.remove(component);
 			AlphabetEditor.instance.curSelectedComponent = (AlphabetEditor.instance.curSelectedComponent == component) ? null : AlphabetEditor.instance.curSelectedComponent;
+			AlphabetEditor.instance.infoWindow.button = (AlphabetEditor.instance.infoWindow.button == this) ? null : AlphabetEditor.instance.infoWindow.button;
 			AlphabetEditor.instance.findOutline();
 			AlphabetEditor.instance.infoWindow.updateInfo();
 

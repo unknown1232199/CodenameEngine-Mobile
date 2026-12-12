@@ -55,9 +55,6 @@ function create(event) {
 
 
 	FlxG.sound.play(Paths.sound(isThorns ? 'pixel/ANGRY' : 'pixel/clickText'));
-
-	addTouchPad('UP_DOWN', 'A');
-	addTouchPadCamera();
 }
 
 function confText(text) {
@@ -84,7 +81,7 @@ function update(elapsed) {
 	time += elapsed;
 
 	var curText = texts[curSelected + 1];
-	hand.setPosition(curText.x - hand.width - 18 + (Math.sin(time * Math.PI * 2) * 12), curText.y + (text.height - hand.height) - 6);
+	hand.setPosition(curText.x - hand.width - 24 + (Math.sin(time * Math.PI * 2) * 12), curText.y + ((text.height) / 2) - 6);
 	hand.x -= hand.x % 6;
 	hand.y -= hand.y % 6;
 

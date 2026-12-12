@@ -1,6 +1,6 @@
-#pragma header
+// i think i wanna rewrite waveforms so bad
 
-// Used in charter by waveforms
+#pragma header
 
 const vec3 gradient1 = vec3(114.0/255.0, 81.0/255.0, 135.0/255.0);
 const vec3 gradient2 = vec3(144.0/255.0, 80.0/255.0, 186.0/255.0);
@@ -18,19 +18,22 @@ uniform vec2 waveformSize;
 
 uniform bool lowDetail;
 
-float getAmplitude(vec2 pixel) {
-	float pixelID = floor((pixel.y+pixelOffset)/3.0);
+uniform float volume;
 
-	// TODO: INVESTIGATE THE 1.+ AND WHY IT WORKS (SRSLY I GOT NO CLUE) -lunar
-	// Somehow using 0.999 instead of 1.0 fixes weird glitches on some systems -Ne_Eo
-	vec2 wavePixel = vec2(mod(pixelID, waveformSize.x), 0.999+floor(pixelID/waveformSize.x));
-	vec4 waveData = texture2D(waveformTexture, wavePixel / waveformSize);
+float getAmplitude(float x) {
+	#if (defined(GL_ES) || __VERSION__ < 130)
+	float pixelID = floor(x / 3.0);
+	vec4 pixel = texture2D(waveformTexture, vec2(mod(pixelID, waveformSize.x) + 0.5, floor(pixelID / waveformSize.x) + 0.5) / waveformSize);
 
-	int id = int(mod(wavePixel.x, 3.0));
-	if(id == 0) return waveData.r;
-	if(id == 1) return waveData.g;
-	if(id == 2) return waveData.b;
-	return 0.0;
+	float channel = x - pixelID * 3.0;
+	if (channel < 1.0) return pixel.r * volume;
+	else if (channel < 2.0) return pixel.g * volume;
+	else return pixel.b * volume;
+	#else
+	int i = int(x);
+	int pixelID = i / 3;
+	return texelFetch(waveformTexture, ivec2(mod(pixelID, waveformSize.x), pixelID / waveformSize.x), 0)[i - pixelID * 3] * volume;
+	#endif
 }
 
 float getAmpWidth(float amplitude) {
@@ -49,7 +52,7 @@ float getHighlight(float ampWidth) {
 }
 
 void outlineWaveform(vec2 pixel, vec2 offset) {
-	float amplitude = getAmplitude(pixel - offset);
+	float amplitude = getAmplitude(pixel.y - offset.y);
 	float ampWidth = (1.0-amplitude) * textureRes.x;
 
 	if (!inWaveForm(pixel, ampWidth))
@@ -78,7 +81,9 @@ void lowDetailWaveform(vec2 pixel, float amplitude, float ampWidth) {
 void main()
 {
 	vec2 pixel = openfl_TextureCoordv * textureRes;
-	float amplitude = getAmplitude(pixel);
+	pixel.y += pixelOffset;
+
+	float amplitude = getAmplitude(pixel.y);
 	float ampWidth = getAmpWidth(amplitude);
 
 	gl_FragColor = vec4(0.0);

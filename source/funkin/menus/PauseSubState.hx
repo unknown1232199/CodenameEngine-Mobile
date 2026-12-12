@@ -11,6 +11,7 @@ import funkin.backend.scripting.events.menu.MenuChangeEvent;
 import funkin.backend.scripting.events.menu.pause.*;
 import funkin.backend.system.Conductor;
 import funkin.backend.utils.FunkinParentDisabler;
+import funkin.backend.utils.FunkinParentDisabler.ParentDisableable;
 import funkin.editors.charter.Charter;
 import funkin.menus.StoryMenuState;
 import funkin.options.OptionsMenu;
@@ -27,6 +28,7 @@ class PauseSubState extends MusicBeatSubstate
 	var deathCounter:FunkinText;
 	var multiplayerText:FunkinText;
 
+	var parentDisablerExcludeList:Array<ParentDisableable>;
 	var menuItems:Array<String>;
 
 	var curSelected:Int = 0;
@@ -40,8 +42,10 @@ class PauseSubState extends MusicBeatSubstate
 
 	private var __cancelDefault:Bool = false;
 
-	public function new(?items:Array<String>, ?selectCall:NameEvent->Void) {
+	public function new(?items:Array<String>, ?selectCall:NameEvent->Void, ?excludeList:Array<ParentDisableable>) {
 		super();
+
+		parentDisablerExcludeList = excludeList != null ? excludeList : [];
 		menuItems = items != null ? items : Flags.DEFAULT_PAUSE_ITEMS.copy();
 		this.selectCall = selectCall;
 	}
@@ -50,14 +54,15 @@ class PauseSubState extends MusicBeatSubstate
 	override function create()
 	{
 		super.create();
+		#if TOUCH_CONTROLS
+		addTouchPad("UP_DOWN", "A_B");
+		addTouchPadCamera();
+		#end
 
 		if (menuItems.contains("Exit to charter") && !PlayState.chartingMode)
 			menuItems.remove("Exit to charter");
 
-		if (controls.touchC)
-			menuItems.remove("Change Controls");
-
-		add(parentDisabler = new FunkinParentDisabler());
+		add(parentDisabler = new FunkinParentDisabler(parentDisablerExcludeList));
 
 		pauseScript = Script.create(Paths.script(script));
 		pauseScript.setParent(this);
@@ -130,9 +135,6 @@ class PauseSubState extends MusicBeatSubstate
 		super.createPost();
 		pauseScript.call("postCreate");
 		game.updateDiscordPresence();
-
-		addTouchPad('UP_DOWN', 'A');
-		addTouchPadCamera();
 	}
 
 	override function update(elapsed:Float)
@@ -173,7 +175,6 @@ class PauseSubState extends MusicBeatSubstate
 				FlxG.resetState();
 			case "Change Controls":
 				persistentDraw = false;
-				removeTouchPad();
 				openSubState(new KeybindsOptions());
 			case "Change Options":
 				FlxG.switchState(new OptionsMenu((_) -> FlxG.switchState(new PlayState())));
@@ -208,14 +209,6 @@ class PauseSubState extends MusicBeatSubstate
 			FlxG.sound.destroySound(pauseMusic);
 		}
 		super.destroy();
-	}
-
-	override function closeSubState() {
-		persistentUpdate = true;
-		super.closeSubState();
-		removeTouchPad();
-		addTouchPad('UP_DOWN', 'A');
-		addTouchPadCamera();
 	}
 
 	function changeSelection(change:Int = 0):Void

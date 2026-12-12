@@ -49,7 +49,7 @@ class GlobalScript {
 			call("postStateSwitch");
 		});
 		FlxG.signals.postUpdate.add(function() {
-			call("postUpdate", [FlxG.elapsed]);
+			callOne("postUpdate", FlxG.elapsed);
 
 			if (reloading) {
 				reloading = false;
@@ -66,10 +66,12 @@ class GlobalScript {
 			call("preGameStart");
 		});
 		FlxG.signals.preStateCreate.add(function(state:FlxState) {
-			call("preStateCreate", [state]);
+			callOne("preStateCreate", state);
 		});
 		FlxG.signals.preStateSwitch.add(function() {
-			call("preStateSwitch", []);
+			call("preStateSwitch");
+
+			if (Flags.PATHS_CACHE_RESET_ON_SWITCH_STATE) Paths.assetsTree.resetAssetPathCache();
 
 			var stateName = Type.getClassName(Type.getClass(@:privateAccess FlxG.game._requestedState));
 			stateName = stateName.substring(stateName.lastIndexOf(".") + 1);
@@ -83,8 +85,8 @@ class GlobalScript {
 		});
 
 		FlxG.signals.preUpdate.add(function() {
-			call("preUpdate", [FlxG.elapsed]);
-			call("update", [FlxG.elapsed]);
+			callOne("preUpdate", FlxG.elapsed);
+			callOne("update", FlxG.elapsed);
 
 			if (FlxG.keys.pressed.SHIFT) {
 				// If we want, we could just make reseting GlobalScript it's own keybind, but for now this works.
@@ -106,12 +108,31 @@ class GlobalScript {
 	public static function onModSwitch(newMod:String) {
 		destroy();
 		scripts = new ScriptPack("GlobalScript");
-		for (i in funkin.backend.assets.ModsFolder.getLoadedMods()) {
-			var path = Paths.script('data/global/LIB_$i');
+
+		// global folder shit -HeroEyad
+		var folders = ["data/globals"];
+		while (folders.length > 0) {
+			var folder = folders.shift();
+			for (file in Paths.getFolderContent(folder, true)) {
+				if (!Script.scriptExtensions.contains(haxe.io.Path.extension(file)) || haxe.io.Path.withoutDirectory(file).startsWith("LIB_")) continue;
+				var script = Script.create(Paths.script(file));
+				if (script is DummyScript) continue;
+				scripts.add(script);
+				script.load();
+			}
+			for (dir in Paths.getFolderDirectories(folder, true))
+				folders.push(dir);
+		}
+
+		for (lib in funkin.backend.assets.ModsFolder.getLoadedModsLibs()) {
+			var modName = lib.modName;
+			var path = Paths.script('data/global/LIB_$modName');
 			var script = Script.create(path);
-			if (script is DummyScript)
-				continue;
-			script.remappedNames.set(script.fileName, '$i:${script.fileName}');
+			if (script is DummyScript) continue;
+			script.remappedNames.set(script.fileName, '$modName:${script.fileName}');
+			// so you can get the current mod's library in GloablScript :)
+			// you should not make this a static variable then all scripts will try to reference the 1 static variable, which will be overwritten :yoikes:
+			script.set("MOD_LIBRARY", lib);
 			scripts.add(script);
 			script.load();
 		}
@@ -126,11 +147,14 @@ class GlobalScript {
 	public static inline function call(name:String, ?args:Array<Dynamic>)
 		if (scripts != null) scripts.call(name, args);
 
+	public static inline function callOne(name:String, ?args:Dynamic)
+		if (scripts != null) scripts.callOne(name, args);
+
 	public static inline function beatHit(curBeat:Int)
-		call("beatHit", [curBeat]);
+		callOne("beatHit", curBeat);
 
 	public static inline function stepHit(curStep:Int)
-		call("stepHit", [curStep]);
+		callOne("stepHit", curStep);
 
 	public static inline function destroy() if (scripts != null) {
 		call("destroy");

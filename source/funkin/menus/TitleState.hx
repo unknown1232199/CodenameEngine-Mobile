@@ -33,6 +33,10 @@ class TitleState extends MusicBeatState
 		startIntro();
 
 		super.create();
+		#if TOUCH_CONTROLS
+		addTouchPad("UP_DOWN", "A_B");
+		addTouchPadCamera();
+		#end
 
 		DiscordUtil.call("onMenuLoaded", ["Title Screen"]);
 	}
@@ -100,14 +104,16 @@ class TitleState extends MusicBeatState
 
 	override function update(elapsed:Float)
 	{
-		if (FlxG.keys.justPressed.F)  FlxG.fullscreen = !FlxG.fullscreen;
-
 		var pressedEnter:Bool = FlxG.keys.justPressed.ENTER;
 
-		#if FLX_TOUCH
+		#if mobile
 		for (touch in FlxG.touches.list)
+		{
 			if (touch.justPressed)
+			{
 				pressedEnter = true;
+			}
+		}
 		#end
 
 		var gamepad:FlxGamepad = FlxG.gamepads.lastActive;
@@ -315,7 +321,7 @@ class IntroText {
 		for(e in lines) {
 			if (e is String) {
 				var text = cast(e, String);
-				for(k=>e in state.curWacky) text = text.replace('{introText${k+1}}', e);
+				for(k=>e in state.curWacky) text = text.replace('{introText${k+1}}', e.trim());
 				state.addMoreText(text);
 			} else if (e is Dynamic) {
 				var image:TitleStateImage = e;

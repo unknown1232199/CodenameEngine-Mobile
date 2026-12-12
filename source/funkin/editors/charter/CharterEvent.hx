@@ -50,7 +50,7 @@ class CharterEvent extends UISliceSprite implements ICharterSelectable {
 
 		if (snappedToGrid && eventsBackdrop != null) {
 			bWidth = 37 + (icons.length * 22);
-			x = eventsBackdrop.x + (global ? 0 : eventsBackdrop.width - bWidth);
+			x = eventsBackdrop.x + ((global != Options.charterSwapEventSides) ? 0 : eventsBackdrop.width - bWidth);
 		}
 
 		for(k=>i in icons) {
@@ -68,7 +68,7 @@ class CharterEvent extends UISliceSprite implements ICharterSelectable {
 			selectedColorTransform(sprite.colorTransform);
 		}
 
-		flipX = displayGlobal;
+		flipX = (displayGlobal != Options.charterSwapEventSides);
 	}
 
 	@:noCompletion private inline function selectedColorTransform(transform:ColorTransform) {
@@ -106,9 +106,8 @@ class CharterEvent extends UISliceSprite implements ICharterSelectable {
 			var packData = getPackData(event.name);
 			if(packData != null) {
 				var scriptFile = packData[4];
-				if(scriptFile != null) {
-					script = Script.fromString(scriptFile, uiScript);
-				}
+				if (scriptFile != null)
+					script = Script.fromString(scriptFile, uiScript+'.hx');
 			}
 		}
 
@@ -193,10 +192,10 @@ class CharterEvent extends UISliceSprite implements ICharterSelectable {
 	 * Expected to be called from inside of a ui script,
 	 * calling this elsewhere might cause unexpected results or crashes
 	**/
-	public static function getIconFromStrumline(index:Null<Int>) {
+	public static function getIconFromStrumline(index:Null<Int>, step:Float = 0) {
 		var state = cast(FlxG.state, Charter);
 		if (index != null && index >= 0 && index < state.strumLines.length) {
-			return getIconFromCharName(state.strumLines.members[index].strumLine.characters[0]);
+			return getIconFromCharName(state.strumLines.members[index].getIconsFromStep(step)[0]);
 		}
 		return null;
 	}
@@ -280,11 +279,11 @@ class CharterEvent extends UISliceSprite implements ICharterSelectable {
 				var icon:Null<FlxSprite> = null;
 				if (event.params != null) {
 					shouldDoArrow = event.params[1] && event.params[3] != "CLASSIC"; // is Tweened and isnt Lerped
-					icon = getIconFromStrumline(event.params[0]); // camera movement, use health icon
+					icon = getIconFromStrumline(event.params[0], Conductor.getTimeInSteps(event.time)); // camera movement, use health icon
 				}
-				
+
 				if (icon == null) icon = generateDefaultIcon(event.name);
-				
+
 				if(event.params != null && shouldDoArrow && !inMenu) {
 					var group = new EventIconGroup();
 					group.add(icon);
@@ -310,7 +309,7 @@ class CharterEvent extends UISliceSprite implements ICharterSelectable {
 			case "Camera Zoom":
 				var shouldDoArrow:Bool = false;
 				if (event.params != null)
-					shouldDoArrow = event.params[0];
+					shouldDoArrow = event.params[0] && event.params[4] != "CLASSIC";
 
 				if(event.params != null && shouldDoArrow && !inMenu) {
 					var group = new EventIconGroup();
@@ -412,7 +411,7 @@ class CharterEvent extends UISliceSprite implements ICharterSelectable {
 		draggable = true;
 
 		bWidth = 37 + (icons.length * 22);
-		x = (snappedToGrid && eventsBackdrop != null && global ? eventsBackdrop.x - bWidth : (global ? 0 : -bWidth));
+		x = (snappedToGrid && eventsBackdrop != null && (global != Options.charterSwapEventSides) ? eventsBackdrop.x - bWidth : ((global != Options.charterSwapEventSides) ? 0 : -bWidth));
 	}
 }
 

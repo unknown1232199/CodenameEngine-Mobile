@@ -4,6 +4,11 @@ import flixel.input.keyboard.FlxKey;
 import flixel.util.FlxSave;
 import openfl.Lib;
 
+#if IMGUI_ENABLED
+import lime.tools.imgui.ImGuiFlags;
+import lime.tools.imgui.ImGuiIO;
+#end
+
 /**
  * The save data of the engine.
  * Mod save data is stored in `FlxG.save.data`.
@@ -22,40 +27,56 @@ class Options
 	 */
 	public static var naughtyness:Bool = true;
 	public static var downscroll:Bool = false;
+	public static var centeredFields:Bool = false;
 	public static var ghostTapping:Bool = true;
 	public static var flashingMenu:Bool = true;
 	public static var camZoomOnBeat:Bool = true;
 	public static var fpsCounter:Bool = true;
+	public static var fpsCounterConductor:Bool = true;
+	public static var fpsCounterFlixel:Bool = true;
+	public static var fpsCounterSystem:Bool = true;
+	public static var fpsCounterAssets:Bool = true;
+	public static var fpsCounterStats:Bool = true;
 	public static var autoPause:Bool = true;
 	public static var antialiasing:Bool = true;
 	public static var volume:Float = 1;
 	public static var volumeMusic:Float = 1;
 	public static var volumeSFX:Float = 1;
 	public static var week6PixelPerfect:Bool = true;
+	public static var discordRPC:Bool = true;
 	public static var gameplayShaders:Bool = true;
 	public static var colorHealthBar:Bool = true;
 	public static var lowMemoryMode:Bool = false;
 	public static var devMode:Bool = false;
 	public static var betaUpdates:Bool = false;
 	public static var splashesEnabled:Bool = true;
-	@:dox(hide) @:doNotSave public static var hitWindow:Float = 250; // DEPRECATED
+	public static var legacyMemoryCounter:Bool = false;
+	public static var legacyModMenuNames:Bool = false;
+
+	 // DEPRECATED
+	@:dox(hide) @:doNotSave public static var hitWindow:Float = 250;
+
+	/*
+	* The maximum LIMITED framerate the game can run at.
+	* CANNOT be changed through scripts.
+	* @since 1.1.0-rc2
+	*/
+	@:doNotSave public static inline final maxFrameRate:Int = 240;
+
 	public static var songOffset:Float = 0;
-	public static var framerate:Int = #if mobile 60 #else 120 #end;
-	public static var gpuOnlyBitmaps:Bool = #if (mac || web || mobile) false #else true #end; // causes issues on mac, web and mobile
+	public static var framerate:Int = 120;
+	// 0 = off, 1 = adaptive, 2 = follow display, 3 = unlimited (no frame rate cap)
+	public static var framePacerMode:Int = 2;
+	public static var gpuOnlyBitmaps:Bool = #if (mac || web) false #else true #end; // causes issues on mac and web
 	public static var language = "en"; // default to english, Flags.DEFAULT_LANGUAGE should not modify this
 	public static var streamedMusic:Bool = true;
 	public static var streamedVocals:Bool = true;
 	public static var quality:Int = 1;
 	public static var allowConfigWarning:Bool = true;
-	#if MODCHARTING_FEATURES
-	public static var modchartingHoldSubdivisions:Int = 4;
-	#end
-
 	public static var lastLoadedMod:String = null;
+	public static var disabledAddons:Array<String> = [];
 
-	/**
-	 * MOBILE SETTINGS
-	 */
+	/** Mobile input and power settings. */
 	#if mobile
 	public static var screenTimeOut:Bool = false;
 	#if android
@@ -64,16 +85,17 @@ class Options
 	#end
 	public static var extraHints:String = "NONE";
 	public static var hitboxPos:Bool = true;
-	public static var hitboxType:String = 'gradient';
-	public static var hitboxAlpha:Float = FlxG.onMobile ? 0.6 : 0;
+	public static var hitboxType:String = "gradient";
+	public static var hitboxAlpha:Float = #if mobile 0.6 #else 0 #end;
 	public static var oldPadTexture:Bool = false;
-	public static var touchPadAlpha:Float = FlxG.onMobile ? 0.6 : 0;
+	public static var touchPadAlpha:Float = #if mobile 0.6 #else 0 #end;
 
 	/**
 	 * EDITORS SETTINGS
 	 */
 	public static var intensiveBlur:Bool = #if mobile false #else true #end;
 	public static var editorSFX:Bool = true;
+	public static var charterSwapEventSides:Bool = false;
 
 	public static var editorCharterPrettyPrint:Bool = false;
 	public static var editorCharacterPrettyPrint:Bool = true;
@@ -100,6 +122,7 @@ class Options
 	public static var charterMetronomeEnabled:Bool = false;
 	public static var charterShowSections:Bool = true;
 	public static var charterShowBeats:Bool = true;
+	public static var charterShowCameraHighlights:Bool = true;
 	public static var charterEnablePlaytestScripts:Bool = true;
 	public static var charterRainbowWaveforms:Bool = false;
 	public static var charterLowDetailWaveforms:Bool = false;
@@ -107,6 +130,7 @@ class Options
 	public static var charterAutoSaveTime:Float = 60*5;
 	public static var charterAutoSaveWarningTime:Float = 5;
 	public static var charterAutoSavesSeparateFolder:Bool = false;
+	public static var charterPauseQuant:Bool = false;
 
 	/**
 	 * CHARACTER EDITOR
@@ -115,8 +139,36 @@ class Options
 	public static var characterHitbox:Bool = true;
 	public static var characterCamera:Bool = true;
 	public static var characterAxis:Bool = true;
-	public static var characterDragging:Bool = true;
+	public static var characterDragging:CharacterDragMode = OFFSET;
+	public static var characterPosGuideAlpha:Float = 0.5;
 	public static var playAnimOnOffset:Bool = false;
+
+	/**
+	 * CONSOLE
+	 */
+	public static var consoleTimeFilter:Bool = true;
+	public static var consoleTypeFilter:Bool = true;
+	public static var consoleInfoFilter:Bool = true;
+	public static var consoleWarningFilter:Bool = true;
+	public static var consoleErrorFilter:Bool = true;
+	public static var consoleTraceFilter:Bool = true;
+	public static var consoleVerboseFilter:Bool = true;
+	public static var consoleCommandsFilter:Bool = true;
+	public static var consoleClassFilter:Bool = true;
+	public static var consoleFunctionFilter:Bool = true;
+	public static var consoleBasicTypesFilter:Bool = true;
+	public static var consoleObjectsFilter:Bool = true;
+	public static var consoleScriptsFilter:Bool = true;
+	public static var consoleCountDuplicatedOutput:Bool = true;
+
+	public static var useNativeConsole:Bool = false;
+
+	#if IMGUI_ENABLED
+	/**
+	 * IMGUI
+	 */
+	public static var imguiMultiViewport:Bool = #if linux false #else true #end;
+	#end
 
 	/**
 	 * PLAYER 1 CONTROLS
@@ -143,11 +195,13 @@ class Options
 	public static var P1_VOLUME_DOWN:Array<FlxKey> = [MINUS];
 	public static var P1_VOLUME_MUTE:Array<FlxKey> = [ZERO];
 	public static var P1_FPS_COUNTER:Array<FlxKey> = [#if web THREE #else F3 #end]; // 3 on web or F3 on windows, linux and other things that runs code
+	public static var P1_FULLSCREEN:Array<FlxKey> = [F11];
 
 	// Debugs
 	public static var P1_DEV_ACCESS:Array<FlxKey> = [SEVEN];
 	public static var P1_DEV_CONSOLE:Array<FlxKey> = [F2];
 	public static var P1_DEV_RELOAD:Array<FlxKey> = [F5];
+	public static var P1_DEV_INSPECTOR:Array<FlxKey> = [F4];
 
 	/**
 	* PLAYER 2 CONTROLS (ALT)
@@ -176,11 +230,13 @@ class Options
 	public static var P2_VOLUME_DOWN:Array<FlxKey> = [NUMPADMINUS];
 	public static var P2_VOLUME_MUTE:Array<FlxKey> = [NUMPADZERO];
 	public static var P2_FPS_COUNTER:Array<FlxKey> = [];
+	public static var P2_FULLSCREEN:Array<FlxKey> = [];
 
 	// Debugs
 	public static var P2_DEV_ACCESS:Array<FlxKey> = [];
 	public static var P2_DEV_CONSOLE:Array<FlxKey> = [];
 	public static var P2_DEV_RELOAD:Array<FlxKey> = [];
+	public static var P2_DEV_INSPECTOR:Array<FlxKey> = [];
 
 	/**
 	* SOLO GETTERS
@@ -209,11 +265,17 @@ class Options
 	public static var SOLO_VOLUME_DOWN(get, null):Array<FlxKey>;
 	public static var SOLO_VOLUME_MUTE(get, null):Array<FlxKey>;
 	public static var SOLO_FPS_COUNTER(get, null):Array<FlxKey>;
+	public static var SOLO_FULLSCREEN(get, null):Array<FlxKey>;
 
 	// Debugs
 	public static var SOLO_DEV_ACCESS(get, null):Array<FlxKey>;
 	public static var SOLO_DEV_CONSOLE(get, null):Array<FlxKey>;
 	public static var SOLO_DEV_RELOAD(get, null):Array<FlxKey>;
+	public static var SOLO_DEV_INSPECTOR(get, null):Array<FlxKey>;
+
+	@:dox(hide) @:doNotSave public static var modchartingHoldSubdivisions(get, set):Int;
+	@:dox(hide) static function get_modchartingHoldSubdivisions():Int return Flags.DEFAULT_MODCHART_HOLD_SUBDIVISIONS;
+	@:dox(hide) static function set_modchartingHoldSubdivisions(v:Int):Int return Flags.DEFAULT_MODCHART_HOLD_SUBDIVISIONS = v;
 
 	public static function load() {
 		var path = haxe.macro.Compiler.getDefine("SAVE_OPTIONS_PATH"), name = haxe.macro.Compiler.getDefine("SAVE_OPTIONS_NAME");
@@ -243,11 +305,27 @@ class Options
 	public static function applySettings() {
 		applyKeybinds();
 		applyQuality();
+		applyFramePacerMode();
 
+		flixel.sound.FlxSoundData.allowStreaming = streamedMusic;
 		FlxG.sound.defaultMusicGroup.volume = volumeMusic;
 		FlxG.autoPause = autoPause;
-		if (FlxG.updateFramerate < framerate) FlxG.drawFramerate = FlxG.updateFramerate = framerate;
-		else FlxG.updateFramerate = FlxG.drawFramerate = framerate;
+
+		#if IMGUI_ENABLED
+		if (imguiMultiViewport) {
+			ImGuiIO.configFlags |= ImGuiConfigFlags.ViewportsEnable;
+		} else {
+			ImGuiIO.configFlags = ImGuiIO.configFlags & ~ImGuiConfigFlags.ViewportsEnable;
+		}
+		#end
+	}
+
+	public static function applyFramePacerMode() {
+		Lib.application.window.framePacerMode = framePacerMode == 3 ? 0 : framePacerMode;
+
+		var _framerate = framePacerMode == 3 ? 0 : framerate;
+		if (FlxG.updateFramerate < _framerate) FlxG.drawFramerate = FlxG.updateFramerate = _framerate;
+		else FlxG.updateFramerate = FlxG.drawFramerate = _framerate;
 	}
 
 	public static function applyQuality() {
@@ -280,3 +358,11 @@ class Options
 		__flush();
 	}
 }
+
+enum abstract CharacterDragMode(Int) {
+	var NONE = 0;
+	var OFFSET = 1;
+	var POSITION = 2;
+	// var CAMERA = 3;
+}
+

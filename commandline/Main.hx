@@ -16,12 +16,17 @@ class Main {
 				dDoc: [
 					"Usage: setup",
 					"",
-					"This command runs through all libraries in building/libs.xml, and install them.",
-					"If they're already installed, they will be updated.",
+					"This command runs through all libraries in building/libs.xml, and installs them.",
+					"This will generate a sum file; if the building/libs.xml file has remained unchanged,",
+					"then the setup process will not start. This may be avoided by using --ignore-sum.",
 					"",
-					"--all : Reinstall all libraries.",
-					"--no-vscheck : Don't check if Visual Studio is installed.",
-					"-s | --silent | --silent-progress : Don't show download progress."
+					"--all | --reinstall : Reinstall all libraries. This enforces --ignore-sum.",
+					"--no-vscheck : Don't check if Visual Studio components are installed.",
+					"--no-gitcheck : Don't check if Git is installed.",
+					"--no-lime-rebuild : Don't rebuild lime, during lime setup.",
+					"-f | --fast : Download git libraries faster using shallow clones.",
+					"-s | --silent | --silent-progress : Don't show download progress.",
+					"-i | --ignore-sum : Ignore the library sum file, proceeding with the setup process anyway."
 				].join("\n")
 			},
 			{

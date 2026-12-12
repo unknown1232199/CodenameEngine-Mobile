@@ -25,23 +25,8 @@ class AsyncUpdater {
 	}
 	#end
 
-
-	#if windows
-	public static var executableGitHubName:String = "update-windows.exe";
-	public static var executableName:String = "CodenameEngine.exe";
-	#end
-	#if linux
-	public static var executableGitHubName:String = "update-linux";
-	public static var executableName:String = "CodenameEngine";
-	#end
-	#if mac
-	public static var executableGitHubName:String = "update-mac";
-	public static var executableName:String = "CodenameEngine";
-	#end
-	#if mobile
-	public static var executableGitHubName:String = "";
-	public static var executableName:String = "";
-	#end
+	public static var executableName:String = UpdateUtil.getNameOfExecutable();
+	public static var executableGitHubName:String = UpdateUtil.getNameOfUpdateExecutable();
 
 	public var releases:Array<GitHubRelease>;
 	public var progress:UpdaterProgress = new UpdaterProgress();
@@ -68,7 +53,7 @@ class AsyncUpdater {
 			var reader = ZipUtil.openZip(path);
 
 			progress.curZipProgress = new ZipProgress();
-			ZipUtil.uncompressZip(reader, Sys.getCwd(), null, progress.curZipProgress);
+			ZipUtil.uncompressZip(reader, './', null, progress.curZipProgress);
 			// FileSystem.deleteFile(path);
 		}
 		if (executableReplaced = FileSystem.exists('$path$executableName')) {

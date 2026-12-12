@@ -69,6 +69,28 @@ class TurboControls extends TurboBasic {
 	}
 }
 
+class TurboMobileButton extends TurboBasic {
+	#if TOUCH_CONTROLS
+	public var buttons:Array<MobileInputID>;
+	public function new(buttons:Array<MobileInputID>, ?delay:Float, ?interval:Float, ?allPress:Bool) {
+		super(delay, interval, allPress);
+		this.buttons = buttons;
+	}
+
+	override function get_pressed() {
+		if (MobileInputManager.instance == null || MobileInputManager.instance != null && !MobileInputManager.instance.exists) return false;
+
+		if (allPress) {
+			for (button in buttons) if (!MobileInputManager.instance.checkStatus(button, PRESSED)) return false;
+		}
+		else {
+			for (button in buttons) if (MobileInputManager.instance.checkStatus(button, PRESSED)) return true;
+		}
+		return allPress;
+	}
+	#end
+}
+
 class TurboActions extends TurboBasic {
 	public var actions:Array<FlxAction>;
 	public function new(actions:Array<FlxAction>, ?delay:Float, ?interval:Float, ?allPress:Bool) {
@@ -123,26 +145,4 @@ class TurboButtons extends TurboBasic {
 		}
 		return allPress;
 	}
-}
-
-class TurboMobileButton extends TurboBasic {
-	#if TOUCH_CONTROLS
-	public var buttons:Array<MobileInputID>;
-	public function new(buttons:Array<MobileInputID>, ?delay:Float, ?interval:Float, ?allPress:Bool) {
-		super(delay, interval, allPress);
-		this.buttons = buttons;
-	}
-
-	override function get_pressed() {
-		if (MobileInputManager.instance == null || MobileInputManager.instance != null && !MobileInputManager.instance.exists) return false;
-
-		if (allPress) {
-			for (button in buttons) if (!MobileInputManager.instance.checkStatus(button, PRESSED)) return false;
-		}
-		else {
-			for (button in buttons) if (MobileInputManager.instance.checkStatus(button, PRESSED)) return true;
-		}
-		return allPress;
-	}
-	#end
 }

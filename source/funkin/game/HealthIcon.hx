@@ -74,6 +74,8 @@ class HealthIcon extends FunkinSprite
 	 */
 	public var extraOffsets:FlxPoint = FlxPoint.get();
 
+	private var _iconAnimData:IconAnimData;
+
 	/**
 	 * Helper for HScript who can't make maps
 	 *
@@ -104,6 +106,7 @@ class HealthIcon extends FunkinSprite
 		this.isPlayer = isPlayer;
 		setIcon(char != null ? char : Flags.DEFAULT_CHARACTER);
 
+		useRenderTexture = true;
 		scrollFactor.set();
 	}
 
@@ -136,7 +139,9 @@ class HealthIcon extends FunkinSprite
 		var oldIconPath = 'icons/$char';
 		var newIconPath = 'icons/$char/icon';
 
-		if (!Assets.exists(Paths.image(oldIconPath)) && !Assets.exists(Paths.image(newIconPath))) {
+		var newExists = Assets.exists(Paths.image(newIconPath)) || Paths.framesExists(Paths.image(newIconPath), true, true, true);
+
+		if (!Assets.exists(Paths.image(oldIconPath)) && !newExists) {
 			char = 'face';
 			oldIconPath = 'icons/$char';
 			newIconPath = 'icons/$char/icon';
@@ -161,7 +166,6 @@ class HealthIcon extends FunkinSprite
 		var iconSize:Int = 0;
 		var iconIsPlayer = xmlValid ? xmlData.get("facing").getDefault("right").toLowerCase() == "left" : false;
 
-		animateAtlas = null; // reset
 		if (this.animated)
 			loadSprite(Paths.image(newIconPath));
 		else {
@@ -184,8 +188,6 @@ class HealthIcon extends FunkinSprite
 
 		if(!animation.onFinishEnd.has(animFinishCallback))
 			animation.onFinishEnd.add(animFinishCallback);
-		if(animateAtlas != null && !animateAtlas.anim.onFinishEnd.has(animFinishCallback))
-			animateAtlas.anim.onFinishEnd.add(animFinishCallback);
 
 		var parsedSteps:Map<Int, String> = [];
 
@@ -233,10 +235,10 @@ class HealthIcon extends FunkinSprite
 							offsetY = Std.parseFloat(node.get("offsety")).getDefault(0);
 
 						addAnim(animName, node.get("anim"), Std.parseInt(node.get("fps")).getDefault(24), false, null, null, offsetX, offsetY); // don't allow looping for transitions
-						if (animateAtlas == null && animation.exists(animName))
+						if (animation.exists(animName))
 							animation.getByName(animName).flipX = isPlayer != iconIsPlayer;
 					case "anim":
-						if (this.animated == false) {
+						if (!this.animated) {
 							Logs.trace('Icon ${char} data <anim> is not allowed when not animated', WARNING);
 							continue;
 						}
@@ -270,7 +272,7 @@ class HealthIcon extends FunkinSprite
 							looped = node.get("loop").toLowerCase() == "true";
 
 						addAnim(animName, node.get("anim"), Std.parseInt(node.get("fps")).getDefault(24), looped, null, null, offsetX, offsetY);
-						if (animateAtlas == null && animation.exists(animName))
+						if (animation.exists(animName))
 							animation.getByName(animName).flipX = isPlayer != iconIsPlayer;
 					case "step":
 						if (!node.exists("percent")) {
@@ -314,18 +316,8 @@ class HealthIcon extends FunkinSprite
 			curAnimState = data.animState;
 		}
 
-		if (animateAtlas != null) {
-			@:bypassAccessor
-			frameWidth = 150;
-			@:bypassAccessor
-			frameHeight = 150;
-			extraOffsets.x -= frameWidth / 2;
-			extraOffsets.y -= frameHeight / 2;
-			updateHitbox();
-		} else {
-			setGraphicSize(150);
-			updateHitbox();
-		}
+		setGraphicSize(150);
+		updateHitbox();
 
 		defaultScale = (xmlValid && xmlData.exists("scale")) ? Std.parseFloat(xmlData.get("scale")).getDefault(scale.x) : scale.x;
 		scale.set(defaultScale, defaultScale);
@@ -355,7 +347,7 @@ class HealthIcon extends FunkinSprite
 	 * @param health Health percentage
 	 * @return Animation data (-1 if invalid)
 	 */
-	public dynamic function getIconAnim(health:Float):IconAnimData {
+	public dynamic function getIconAnim(health:Float, ?out:IconAnimData):IconAnimData {
 		var i:OneOfTwo<String, Int> = -1;
 		var oldKey:Int = -1;
 		var isValid = false;
@@ -367,7 +359,11 @@ class HealthIcon extends FunkinSprite
 
 		i = normalizeAnim(i);
 
-		return new IconAnimData(i, isValid);
+		if (out == null) return new IconAnimData(i, isValid);
+
+		out.animState = i;
+		out.isValid = isValid;
+		return out;
 	}
 
 	override function update(elapsed:Float):Void {
@@ -382,12 +378,14 @@ class HealthIcon extends FunkinSprite
 		}
 
 		if (animation.curAnim != null || this.animated) {
-			var data = getIconAnim(health);
-			var localAnimState = data.animState;
+			_iconAnimData = getIconAnim(health, _iconAnimData);
+			var localAnimState = _iconAnimData.animState;
 
-			if (data.isValid && curAnimState != localAnimState) {
+			if (_iconAnimData.isValid && curAnimState != localAnimState) {
 				var event = EventManager.get(HealthIconChangeEvent).recycle(localAnimState, this);
+				#if GLOBAL_SCRIPT
 				funkin.backend.scripting.GlobalScript.event("onHealthIconAnimChange", event);
+				#end
 				if (!event.cancelled) {
 					if (this.animated) {
 						var transAnim = 'from-$curAnimState-to-${event.anim}';

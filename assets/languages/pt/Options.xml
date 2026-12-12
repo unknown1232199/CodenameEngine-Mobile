@@ -26,9 +26,6 @@
 
 		<str id="optionsTree.debug-name">Opções de Depuração</str>
 		<str id="optionsTree.debug-desc">Opções de Depuração para o Modo de Desenvolvedor.</str>
-
-		<str id="optionsTree.mobile-name">Opções Mobile</str>
-		<str id="optionsTree.mobile-desc">Mude Opções relacionadas ao Mobile ou Controles de Toque.</str>
 	</group>
 
 	<group name="KeybindOptions" prefix="KeybindsOptions.">
@@ -68,6 +65,13 @@
 	</group>
 
 	<group name="AppearanceOptions" prefix="AppearanceOptions.">
+		<str id="framePacer-name">Sincronia</str>
+		<str id="framePacer-desc">Tela ajusta o FPS à taxa de atualização do seu monitor e ativa a sincronização de scanlines e o alinhamento de envio; a opção FPS fica desativada enquanto está ativa. Adaptativo só as ativa quando o FPS corresponde à taxa de atualização ou a uma divisão exata dela (1/2, 1/4...). Desligado volta ao comportamento anterior. Sem limite remove por completo o limite de FPS. A sincronização custa cerca de 0,3 ms de latência de entrada: em tela cheia a linha de rasgo fica presa na borda da tela, fora da vista, e no modo janela cada quadro é exibido em vez de engasgar.</str>
+		<str id="framePacer-off">Desligado</str>
+		<str id="framePacer-adaptive">Adaptativo</str>
+		<str id="framePacer-followDisplay">Tela</str>
+		<str id="framePacer-unlimited">Sem limite</str>
+
 		<str id="framerate-name">FPS</str>
 		<str id="framerate-desc">Quadros Por Segundo, se quiser. Explica-se a sí próprio, certo?</str>
 
@@ -107,6 +111,9 @@
 
 		<str id="ghostTapping-name">Toques Fantasma</str>
 		<str id="ghostTapping-desc">Se desmarcado, bater em teclas que não tem uma nota conta como erro.</str>
+
+		<str id="centeredFields-name">Pistas Centradas</str>
+		<str id="centeredFields-desc">Se marcado, apenas as pistas jogáveis serão visiveis, sendo alinhadas horizontalmente no ecrã (também conhecido por "Middlescroll").</str>
 
 		<str id="naughtyness-name">Indecência</str>
 		<str id="naughtyness-desc">Se desmarcado, irá censurar as cenas da Semana 7, ou mais.</str>
@@ -180,6 +187,9 @@
 		<str id="editorSFX-name">Sons de Editor</str>
 		<str id="editorSFX-desc">Se marcado, tocará efeitos sonoros nos editores (ex: ao carregar em caixas...)</str>
 
+		<str id="charterSwapEventSides-name">Trocar Lados de Eventos</str>
+		<str id="charterSwapEventSides-desc">Se marcado, eventos globais estarão no lado esquerdo das pistas.</str>
+
 		<str id="editorCharterPrettyPrint-name">Mapas Legíveis</str>
 		<str id="editorCharterPrettyPrint-desc">Se marcado, os ficheiros guardados no editor de mapas serão formatados para serem fácilmente legíveis.</str>
 
@@ -206,35 +216,12 @@
 
 		<str id="songOffsetAffectEditors-name">Atraso no Mapeador</str>
 		<str id="songOffsetAffectEditors-desc">Se marcado, irá ativar o Atraso da Música no Editor de Mapas, também.</str>
-	</group>
 
-	<group name="MobileOptions" prefix="MobileOptions.">
-    	<str id="extraHints-name">Dicas Extras</str>
-    	<str id="extraHints-desc">Selecione quantas dicas extras você prefere ter na hitbox.</str>
+		<str id="legacyModMenuNames-name">Nomes de Mods Legados</str>
+		<str id="legacyModMenuNames-desc">Se for selecionada, esta opção utilizará o nome da pasta do mod para o mod.</str>
 
-    	<str id="hitboxAlpha-name">Opacidade Da Hitbox</str>
-    	<str id="hitboxAlpha-desc">Mude o quão opaca a Hitbox deve ser</str>
-
-    	<str id="oldPadTexture-name">Usar Texturas Antigas Do Pad</str>
-    	<str id="oldPadTexture-desc">Se marcado, o Touchpad irá usar as texturas velhas que eram usadas antes</str>
-
-    	<str id="touchPadAlpha-name">Opacidade do Touchpad</str>
-    	<str id="touchPadAlpha-desc">Mude o quão opaco o Touchpad deve ser</str>
-
-    	<str id="hitboxType-name">Design Da Hitbox</str>
-    	<str id="hitboxType-desc">Escolha Como Sua Hitbox Ficará!</str>
-
-    	<str id="hitboxPos-name">Posição Da Hitbox</str>
-    	<str id="hitboxPos-desc">Se marcado, a Hitbox será colocada na parte inferior da tela, senão ficará na parte superior.</str>
-
-    	<str id="screenTimeOut-name">Permitir Tempo Limite de Tela</str>
-    	<str id="screenTimeOut-desc">Se marcado, o celular entrará em modo soneca caso o jogador fique inativo.</str>
-
-		<str id="useExternal-name">Usar Pasta EXTERNA</str>
-		<str id="useExternal-desc">Se marcado, a Engine vai usar .CodenameEngine para a pasta de mods e addons.</str>
-
-		<str id="storageTypeChange-title">Aviso: Tipo De Armazenamento Foi Mudado!</str>
-		<str id="storageTypeChange-body">O Tipo de Armazenamento Mudou.\nUm restart é necessário para que está ação tenha efeito.\nQualquer mod instalado antes terão que ser movidos manualmente para a nova pasta do Tipo de Armazenamento após esse restart.\n\nPressione OK para resetar o jogo e aplicar as mudanças.</str>
+		<str id="legacyMemoryCounter-name">Contador de Memória Clássico</str>
+		<str id="legacyMemoryCounter-desc">Se marcado, o contador de memória mostrará o uso de memória do GC de Haxe e o seu máximo (o comportamento original) em vez da memória de trabalho vista no Gestor de Tarefas.</str>
 	</group>
 
 </language>
